@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  passwordHash  String?
+  role          Role     @default(USER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  watchlists    Watchlist[]
+}
+
+model Watchlist {
+  id        String   @id @default(cuid())
+  symbol    String
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([symbol, userId])
+}
+
+model Asset {
+  id          String   @id @default(cuid())
+  symbol      String   @unique
+  name        String
+  type        String
+  exchange    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Prediction {
+  id                String   @id @default(cuid())
+  symbol            String
+  period            String
+  expectedReturn    String
+  confidence        String
+  sentimentScore    Int
+  expertSentiment   String
+  keyDrivers        Json
+  risks             Json
+  reasoning         String
+  sourceMode        String   @default("mock")
+  createdAt         DateTime @default(now())
+
+  @@index([symbol, createdAt])
+}
+
+model NewsSource {
+  id        String   @id @default(cuid())
+  name      String
+  region    String
+  url       String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DataSource {
+  id          String   @id @default(cuid())
+  name        String
+  kind        String
+  baseUrl     String
+  apiKeyEnc   String
+  mode        String   @default("mock")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AppConfig {
+  id                     String   @id @default("singleton")
+  appName                String   @default("PrEdiCtMarKeT")
+  homepageHeroText       String   @default("AI-powered probability-based market intelligence")
+  disclaimer             String   @default("This is AI-generated analysis, not financial advice")
+  weightNews             Int      @default(35)
+  weightExperts          Int      @default(20)
+  weightSocial           Int      @default(15)
+  weightMarketData       Int      @default(30)
+  predictionEnabled      Boolean  @default(true)
+  sentimentEnabled       Boolean  @default(true)
+  socialEnabled          Boolean  @default(true)
+  themeMode              String   @default("dark")
+  primaryColor           String   @default("#3B82F6")
+  bullishColor           String   @default("#00FFB2")
+  bearishColor           String   @default("#FF4D4D")
+  logoSvg                String   @default("")
+  autoRefreshEnabled     Boolean  @default(false)
+  autoRefreshMinutes     Int      @default(30)
+  updatedAt              DateTime @updatedAt
+}
